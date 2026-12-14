@@ -13,6 +13,12 @@ assert.equal(atHa(sample,5,'resident_cooling_person_c'),150);
 assert.equal(finite(null),false);
 assert.equal(finite(0),true);
 assert.notEqual(shade(-1,-2,2,'cooling'),shade(1,-2,2,'cooling'));
+// Target choices are exact, bounded, and exclude repeated canopy levels.
+const scenarios=Array.from({length:21},(_,i)=>({utilization_pct:i*5,scenario_canopy_pct:10+i*.5}));
+assert.equal(eligibleTargets(scenarios,50).length,11);
+assert.equal(eligibleTargets(scenarios,0).length,1);
+assert.equal(targetIndex(eligibleTargets(scenarios,50),100),10);
+assert.equal(eligibleTargets(scenarios.map(r=>({...r,scenario_canopy_pct:6.3})),100).length,1);
 // Stub DOM to exercise allocation with two barangays and finite caps.
 const inputs={'alloc-policy':{value:'conditional_cap'},'alloc-util':{value:'100'},'alloc-objective':{value:'population'},'alloc-budget':{value:'3'},'alloc-level':{}};
 `,sandbox);
