@@ -22,7 +22,6 @@
             <button data-page="rankings">Rankings</button>
             <button data-page="comparison">Compare</button>
             <button data-page="allocation">Allocation</button>
-            <!-- <button data-page="preview">Prototype</button> -->
             <button data-page="methodology">Methodology</button>
         </nav>
     </header>
@@ -247,9 +246,7 @@
             </table>
         </div>
     </section>
-
-    <!-- <section id="preview" class="page" hidden><p class="eyebrow">06 / LEGACY PROTOTYPE</p><h1>Explore the uploaded scenario prototype</h1><p class="notice">Separate legacy Random Forest dataset from your uploaded HTML. Not the verified monotonic two-policy engine. Results are not combined with the research dashboard.</p><iframe id="prototype-frame" title="Legacy Heatwise scenario simulator" src="{{ url_for('prototype') }}" loading="lazy"></iframe></section> -->
-
+    
     <section id="methodology" class="page" hidden><p class="eyebrow">07 / METHODOLOGY</p><h1>Research design and limitations</h1><div class="panel"><h2>Two-stage machine learning framework</h2><p>Stage 1 estimates fractional canopy at 10 m. Stage 2 predicts land surface temperature at 100 m. The scenario engine changes only canopy fraction, holding six environmental predictors fixed, using a monotonic Random Forest.</p><h2>Held-out evaluation</h2><div class="table-wrap"><table><thead><tr><th>Model</th><th>MAE</th><th>RMSE</th><th>R²</th></tr></thead><tbody id="eval-body"></tbody></table></div><h2>Interpretation</h2><ul><li>Canopy expansion uses open-land opportunity, not verified planting feasibility.</li><li>Conditional caps are empirical heuristics, not physical limits.</li><li>Population-weighted LST is an exposure proxy, not individual heat risk.</li><li>Model monotonicity imposes non-increasing LST as canopy increases; it is not causal evidence.</li><li>Candidate targets retain a chosen share of modeled benefit, not an optimized planting plan.</li><li>Held-out error metrics characterize model configurations, not independent validation of all-data deployment models.</li></ul></div></section>
 </main>
 
