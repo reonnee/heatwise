@@ -1,17 +1,256 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Heatwise | Quezon City</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
-<script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
-<script defer src="{{ url_for('static',filename='app.js') }}"></script></head>
-<body><header><a class="brand" href="#overview">heatwise<span>.</span></a><span class="tag">QUEZON CITY / HISTORICAL 2020</span><nav><button data-page="overview">Overview</button><button data-page="simulator">Simulator</button><button data-page="rankings">Rankings</button><button data-page="comparison">Compare</button><button data-page="allocation">Allocation</button><button data-page="preview">Prototype</button><button data-page="methodology">Methodology</button></nav></header>
-<main><div class="notice">Historical model-based scenarios, not current temperatures, verified planting sites, or causal cooling forecasts.</div><p id="status" role="status">Loading verified data…</p>
-<section id="overview" class="page"><p class="eyebrow">01 / CITYWIDE OVERVIEW</p><h1>Urban greenery and heat insights</h1><p class="sub">Explore the historical baseline and constrained canopy expansion opportunities.</p><div id="overview-metrics" class="metrics"></div><div class="panel"><div class="panel-head"><h2>Historical spatial patterns</h2><label>Layer <select id="overview-layer"><option value="baseline_canopy_pct">Estimated canopy (%)</option><option value="baseline_lst_c">Predicted LST (°C)</option><option value="added_ha">Potential additional canopy (ha)</option><option value="population_weighted_lst_c">Population-weighted LST (°C)</option></select></label></div><div id="city-map" class="map"></div><p id="city-legend" class="legend"></p><p class="sub">Barangay map geometry is derived from eligible 100 m grid assignments, not official administrative polygons. Click an area to open its simulator.</p></div><div class="panel"><h2>Citywide modeled cooling response</h2><div class="chart"><canvas id="city-chart"></canvas></div></div></section>
-<section id="simulator" class="page" hidden><p class="eyebrow">02 / SCENARIO SIMULATOR</p><h1>Explore canopy expansion</h1><div class="panel controls"><label>Find barangay<input id="barangay-search" type="search" placeholder="Search barangay" list="barangay-names"><datalist id="barangay-names"></datalist><select id="barangay"></select></label><label>Policy<select id="sim-policy"><option value="conditional_cap">Conditional cap</option><option value="original_proxy">Original opportunity</option></select></label><label>Opportunity utilization <output id="sim-level">100%</output><input type="range" id="sim-util" min="0" max="100" step="5" value="100"></label><label>Target canopy (%)<input id="target-canopy" type="number" step="0.1" min="0" max="100"><small id="target-note">Choose an evaluated scenario level.</small></label><label>Scope<select id="sim-scope"><option value="selected">Selected barangay</option><option value="city">Citywide (same utilization)</option></select></label></div><p id="sim-note" class="sub"></p><div id="sim-metrics" class="metrics"></div><div id="candidate" class="panel"></div><div class="panel" id="profile"></div><button class="action" id="save-scenario">Save scenario to comparison</button><button class="action secondary" id="reset-sim">Reset to baseline</button><button class="action secondary" id="export-sim">Export scenario CSV</button><div class="panel"><h2>Modeled temperature response</h2><div class="chart"><canvas id="sim-chart"></canvas></div></div><div class="panel"><div class="panel-head"><h2>Baseline and scenario maps</h2><label>Scenario layer <select id="sim-layer"><option value="temperature">Scenario LST</option><option value="cooling">Cooling / warming</option><option value="canopy">Baseline canopy</option><option value="opportunity">Expansion opportunity (barangay ha)</option></select></label></div><div class="map-pair"><div><h3>Baseline LST</h3><div id="base-map" class="map"></div></div><div><h3 id="scenario-map-title">Scenario LST</h3><div id="sim-map" class="map"></div></div></div><p id="sim-legend" class="legend"></p></div></section>
-<section id="rankings" class="page" hidden><p class="eyebrow">03 / BARANGAY RANKINGS</p><h1>Compare intervention opportunities</h1><div class="panel controls"><label>Objective<select id="rank-objective"></select></label><label>Policy<select id="rank-policy"><option value="conditional_cap">Conditional cap</option><option value="original_proxy">Original opportunity</option></select></label><label>Opportunity utilization <output id="rank-level">100%</output><input type="range" id="rank-util" min="0" max="100" step="5" value="100"></label></div><p class="sub" id="rank-note"></p><button class="action secondary" id="export-rank">Export ranking CSV</button><div class="panel table-wrap"><table><thead><tr><th>Rank</th><th>Barangay</th><th id="metric-heading">Benefit</th><th>Added canopy (ha)</th><th>Mean cooling (°C)</th><th>Canopy before → after</th><th>Baseline LST (°C)</th><th>Population</th><th>Person·°C</th></tr></thead><tbody id="rank-body"></tbody></table></div></section>
-<section id="comparison" class="page" hidden><p class="eyebrow">04 / COMPARE SCENARIOS</p><h1>Compare alternative canopy scenarios</h1><p class="sub">Save evaluated settings from the simulator. Comparisons are conditional, not predictions of future weather.</p><button class="action secondary" id="clear-comparison">Clear saved scenarios</button><button class="action secondary" id="export-comparison">Export CSV</button><div class="panel table-wrap"><table><thead><tr><th>Scope</th><th>Policy</th><th>Utilization</th><th>Canopy (%)</th><th>Added ha</th><th>Cooling (°C)</th><th>Scenario LST (°C)</th><th>Person·°C</th></tr></thead><tbody id="comparison-body"></tbody></table></div><div class="panel"><h2>Cooling comparison</h2><div class="chart"><canvas id="comparison-chart"></canvas></div></div></section>
-<section id="allocation" class="page" hidden><p class="eyebrow">05 / LIMITED CANOPY AREA</p><h1>Explore allocation strategies</h1><p class="sub">A greedy candidate allocation using interpolated, precomputed curves. Area is not a monetary budget, and a candidate is not a proven optimum or verified planting plan.</p><div class="panel controls"><label>Policy<select id="alloc-policy"><option value="conditional_cap">Conditional cap</option><option value="original_proxy">Original opportunity</option></select></label><label>Usable opportunity <output id="alloc-level">100%</output><input id="alloc-util" type="range" min="0" max="100" step="5" value="100"></label><label>Additional canopy budget (ha)<input id="alloc-budget" type="number" min="0" max="10000" step="0.5" value="50"></label><label>Objective<select id="alloc-objective"><option value="population">Population benefit</option><option value="integrated">Area-integrated cooling</option><option value="efficiency">Mean cooling gain per hectare</option><option value="heat">Heat-first (baseline LST)</option><option value="balanced">Balanced normalized benefit</option></select></label></div><button class="action" id="run-allocation">Run allocation</button><button class="action secondary" id="export-allocation">Export allocation CSV</button><div id="alloc-metrics" class="metrics"></div><div class="panel table-wrap"><table><thead><tr><th>Barangay</th><th>Allocated ha</th><th>New canopy (%)</th><th>Cooling (°C)</th><th>Person·°C</th></tr></thead><tbody id="alloc-body"></tbody></table></div></section>
-<section id="preview" class="page" hidden><p class="eyebrow">06 / LEGACY PROTOTYPE</p><h1>Explore the uploaded scenario prototype</h1><p class="notice">Separate legacy Random Forest dataset from your uploaded HTML. Not the verified monotonic two-policy engine. Results are not combined with the research dashboard.</p><iframe id="prototype-frame" title="Legacy Heatwise scenario simulator" src="{{ url_for('prototype') }}" loading="lazy"></iframe></section>
-<section id="methodology" class="page" hidden><p class="eyebrow">07 / METHODOLOGY</p><h1>Research design and limitations</h1><div class="panel"><h2>Two-stage machine learning framework</h2><p>Stage 1 estimates fractional canopy at 10 m. Stage 2 predicts land surface temperature at 100 m. The scenario engine changes only canopy fraction, holding six environmental predictors fixed, using a monotonic Random Forest.</p><h2>Held-out evaluation</h2><div class="table-wrap"><table><thead><tr><th>Model</th><th>MAE</th><th>RMSE</th><th>R²</th></tr></thead><tbody id="eval-body"></tbody></table></div><h2>Interpretation</h2><ul><li>Canopy expansion uses open-land opportunity, not verified planting feasibility.</li><li>Conditional caps are empirical heuristics, not physical limits.</li><li>Population-weighted LST is an exposure proxy, not individual heat risk.</li><li>Model monotonicity imposes non-increasing LST as canopy increases; it is not causal evidence.</li><li>Candidate targets retain a chosen share of modeled benefit, not an optimized planting plan.</li><li>Held-out error metrics characterize model configurations, not independent validation of all-data deployment models.</li></ul></div></section>
-</main><footer>HEATWISE · Urban Tree Canopy Estimation and Scenario-Based Greenery Planning for Heat Mitigation in Quezon City Using Machine Learning</footer></body></html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Heatwise | Quezon City</title>
+
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+        <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+        <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+        <script defer src="{{ url_for('static',filename='app.js') }}"></script>
+    </head>
+
+<body>
+    <header>
+        <a class="brand" href="#overview">heatwise<span>.</span></a>
+        <span class="tag">QUEZON CITY / HISTORICAL 2020</span>
+        <nav>
+            <button data-page="overview">Overview</button>
+            <button data-page="simulator">Simulator</button>
+            <button data-page="rankings">Rankings</button>
+            <button data-page="comparison">Compare</button>
+            <button data-page="allocation">Allocation</button>
+            <!-- <button data-page="preview">Prototype</button> -->
+            <button data-page="methodology">Methodology</button>
+        </nav>
+    </header>
+
+<main>
+    <div class="notice">Historical model-based scenarios, not current temperatures, verified planting sites, or causal cooling forecasts.</div>
+    <p id="status" role="status">Loading verified data…</p>
+
+    <section id="overview" class="page">
+        <p class="eyebrow">01 / CITYWIDE OVERVIEW</p>
+        <h1>Urban greenery and heat insights</h1>
+        <p class="sub">Explore the historical baseline and constrained canopy expansion opportunities.</p>
+        <div id="overview-metrics" class="metrics"></div>
+        <div class="panel">
+            <div class="panel-head">
+                <h2>Historical spatial patterns</h2>
+                <label>Layer
+                    <select id="overview-layer">
+                        <option value="baseline_canopy_pct">Estimated canopy (%)</option>
+                        <option value="baseline_lst_c">Predicted LST (°C)</option>
+                        <option value="added_ha">Potential additional canopy (ha)</option>
+                        <option value="population_weighted_lst_c">Population-weighted LST (°C)</option>
+                    </select>
+                </label>
+            </div>
+        <div id="city-map" class="map"></div>
+            <p id="city-legend" class="legend"></p>
+            <p class="sub">Barangay map geometry is derived from eligible 100 m grid assignments, not official administrative polygons. Click an area to open its simulator.</p>
+        </div>
+        
+        <div class="panel">
+            <h2>Citywide modeled cooling response</h2>
+            <div class="chart">
+                <canvas id="city-chart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <section id="simulator" class="page" hidden>
+        <p class="eyebrow">02 / SCENARIO SIMULATOR</p>
+            <h1>Explore canopy expansion</h1>
+                <div class="panel controls">
+                    <label>Find barangay
+                        <input id="barangay-search" type="search" placeholder="Search barangay" list="barangay-names">
+                        <datalist id="barangay-names"></datalist>
+                        <select id="barangay"></select>
+                    </label>
+                    <label>Policy
+                        <select id="sim-policy">
+                            <option value="conditional_cap">Conditional cap</option>
+                            <option value="original_proxy">Original opportunity</option>
+                        </select>
+                    </label>
+                    <label>Opportunity utilization 
+                        <output id="sim-level">100%</output>
+                        <input type="range" id="sim-util" min="0" max="100" step="5" value="100">
+                    </label>
+                    <label>Target canopy (%)
+                        <input id="target-canopy" type="number" step="0.1" min="0" max="100">
+                        <small id="target-note">Choose an evaluated scenario level.</small>
+                    </label>
+                    <label>Scope
+                        <select id="sim-scope">
+                            <option value="selected">Selected barangay</option>
+                            <option value="city">Citywide (same utilization)</option>
+                        </select>
+                    </label>
+                </div>
+                <p id="sim-note" class="sub"></p>
+                <div id="sim-metrics" class="metrics"></div>
+                <div id="candidate" class="panel"></div>
+                <div class="panel" id="profile"></div>
+                <button class="action" id="save-scenario">Save scenario to comparison</button>
+                <button class="action secondary" id="reset-sim">Reset to baseline</button>
+                <button class="action secondary" id="export-sim">Export scenario CSV</button>
+                <div class="panel">
+                    <h2>Modeled temperature response</h2>
+                    <div class="chart">
+                        <canvas id="sim-chart"></canvas>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2>Baseline and scenario maps</h2>
+                        <label>Scenario layer 
+                            <select id="sim-layer">
+                                <option value="temperature">Scenario LST</option>
+                                <option value="cooling">Cooling / warming</option>
+                                <option value="canopy">Baseline canopy</option>
+                                <option value="opportunity">Expansion opportunity (barangay ha)</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="map-pair">
+                        <div>
+                            <h3>Baseline LST</h3>
+                            <div id="base-map" class="map"></div>
+                        </div>
+                        <div>
+                            <h3 id="scenario-map-title">Scenario LST</h3>
+                            <div id="sim-map" class="map"></div>
+                        </div>
+                    </div>
+                    <p id="sim-legend" class="legend"></p>
+                </div>
+    </section>
+
+    <section id="rankings" class="page" hidden>
+        <p class="eyebrow">03 / BARANGAY RANKINGS</p>
+        <h1>Compare intervention opportunities</h1>
+        <div class="panel controls">
+            <label>Objective
+                <select id="rank-objective"></select>
+            </label>
+            <label>Policy
+                <select id="rank-policy">
+                    <option value="conditional_cap">Conditional cap</option>
+                    <option value="original_proxy">Original opportunity</option>
+                </select>
+            </label>
+            <label>Opportunity utilization 
+                <output id="rank-level">100%</output>
+                <input type="range" id="rank-util" min="0" max="100" step="5" value="100">
+            </label>
+        </div>
+        <p class="sub" id="rank-note"></p>
+        <button class="action secondary" id="export-rank">Export ranking CSV</button>
+        <div class="panel table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Barangay</th>
+                        <th id="metric-heading">Benefit</th>
+                        <th>Added canopy (ha)</th>
+                        <th>Mean cooling (°C)</th>
+                        <th>Canopy before → after</th>
+                        <th>Baseline LST (°C)</th>
+                        <th>Population</th>
+                        <th>Person·°C</th>
+                    </tr>
+                </thead>
+                <tbody id="rank-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="comparison" class="page" hidden>
+        <p class="eyebrow">04 / COMPARE SCENARIOS</p>
+        <h1>Compare alternative canopy scenarios</h1>
+        <p class="sub">Save evaluated settings from the simulator. Comparisons are conditional, not predictions of future weather.</p>
+        <button class="action secondary" id="clear-comparison">Clear saved scenarios</button>
+        <button class="action secondary" id="export-comparison">Export CSV</button>
+        <div class="panel table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Scope</th>
+                        <th>Policy</th>
+                        <th>Utilization</th>
+                        <th>Canopy (%)</th>
+                        <th>Added ha</th>
+                        <th>Cooling (°C)</th>
+                        <th>Scenario LST (°C)</th>
+                        <th>Person·°C</th>
+                    </tr>
+                </thead>
+                <tbody id="comparison-body"></tbody>
+            </table>
+        </div>
+        <div class="panel">
+            <h2>Cooling comparison</h2>
+            <div class="chart">
+                <canvas id="comparison-chart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <section id="allocation" class="page" hidden>
+        <p class="eyebrow">05 / LIMITED CANOPY AREA</p>
+        <h1>Explore allocation strategies</h1>
+        <p class="sub">A greedy candidate allocation using interpolated, precomputed curves. Area is not a monetary budget, and a candidate is not a proven optimum or verified planting plan.</p>
+        <div class="panel controls">
+            <label>Policy
+                <select id="alloc-policy">
+                    <option value="conditional_cap">Conditional cap</option>
+                    <option value="original_proxy">Original opportunity</option>
+                </select>
+            </label>
+            <label>Usable opportunity 
+                <output id="alloc-level">100%</output>
+                <input id="alloc-util" type="range" min="0" max="100" step="5" value="100">
+            </label>
+            <label>Additional canopy budget (ha)
+                <input id="alloc-budget" type="number" min="0" max="10000" step="0.5" value="50">
+            </label>
+            <label>Objective
+                <select id="alloc-objective">
+                    <option value="population">Population benefit</option>
+                    <option value="integrated">Area-integrated cooling</option>
+                    <option value="efficiency">Mean cooling gain per hectare</option>
+                    <option value="heat">Heat-first (baseline LST)</option>
+                    <option value="balanced">Balanced normalized benefit</option>
+                </select>
+            </label>
+        </div>
+        <button class="action" id="run-allocation">Run allocation</button>
+        <button class="action secondary" id="export-allocation">Export allocation CSV</button>
+        <div id="alloc-metrics" class="metrics"></div>
+        <div class="panel table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Barangay</th>
+                        <th>Allocated ha</th>
+                        <th>New canopy (%)</th>
+                        <th>Cooling (°C)</th>
+                        <th>Person·°C</th>
+                    </tr>
+                </thead>
+                <tbody id="alloc-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- <section id="preview" class="page" hidden><p class="eyebrow">06 / LEGACY PROTOTYPE</p><h1>Explore the uploaded scenario prototype</h1><p class="notice">Separate legacy Random Forest dataset from your uploaded HTML. Not the verified monotonic two-policy engine. Results are not combined with the research dashboard.</p><iframe id="prototype-frame" title="Legacy Heatwise scenario simulator" src="{{ url_for('prototype') }}" loading="lazy"></iframe></section> -->
+
+    <section id="methodology" class="page" hidden><p class="eyebrow">07 / METHODOLOGY</p><h1>Research design and limitations</h1><div class="panel"><h2>Two-stage machine learning framework</h2><p>Stage 1 estimates fractional canopy at 10 m. Stage 2 predicts land surface temperature at 100 m. The scenario engine changes only canopy fraction, holding six environmental predictors fixed, using a monotonic Random Forest.</p><h2>Held-out evaluation</h2><div class="table-wrap"><table><thead><tr><th>Model</th><th>MAE</th><th>RMSE</th><th>R²</th></tr></thead><tbody id="eval-body"></tbody></table></div><h2>Interpretation</h2><ul><li>Canopy expansion uses open-land opportunity, not verified planting feasibility.</li><li>Conditional caps are empirical heuristics, not physical limits.</li><li>Population-weighted LST is an exposure proxy, not individual heat risk.</li><li>Model monotonicity imposes non-increasing LST as canopy increases; it is not causal evidence.</li><li>Candidate targets retain a chosen share of modeled benefit, not an optimized planting plan.</li><li>Held-out error metrics characterize model configurations, not independent validation of all-data deployment models.</li></ul></div></section>
+</main>
+
+<footer>HEATWISE · Urban Tree Canopy Estimation and Scenario-Based Greenery Planning for Heat Mitigation in Quezon City Using Machine Learning</footer></body></html>

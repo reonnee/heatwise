@@ -12,12 +12,12 @@ def create_app(data_dir=None):
     def index():
         return render_template('index.html')
 
-    @app.get('/prototype')
-    def prototype():
-        path = data / 'prototype.html'
-        if not path.is_file():
-            abort(404)
-        return send_file(path, mimetype='text/html')
+    #@app.get('/prototype')
+    #def prototype():
+    #    path = data / 'prototype.html'
+    #    if not path.is_file():
+    #       abort(404)
+    #    return send_file(path, mimetype='text/html')
 
     @app.get('/api/health')
     def health():
